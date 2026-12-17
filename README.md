@@ -19,7 +19,7 @@ Dream-HCM estimates the risk of sudden cardiac death (SCD) in patients with hype
 
 ### Data Preparation
 
-- **Study data** · See [License](#license) for access. Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
+- **Study data (training and evaluation)** · See [License](#license) for access. Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
 - **Model weights** · For inference without retraining, [request the Dream-HCM checkpoints](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link). Place the six [module directories](configs/checkpoints.json) under `checkpoint/`, each with `fold_0` through `fold_4`.
 - **Pretrained models** · Download [BiomedBERT, Swin Transformer and Qwen3-32B](#models). Use full snapshots for BiomedBERT and Qwen3-32B.
 
@@ -30,11 +30,9 @@ Dream-HCM estimates the risk of sudden cardiac death (SCD) in patients with hype
 ```bash
 conda env create -f environment.yml
 conda activate Dream-HCM
-export DREAM_DATASET=/path/to/Dream_HCM_dataset
 export DREAM_BERT=/path/to/biomedbert
 export DREAM_SWIN=/path/to/model_swinvit.pt
 export DREAM_QWEN_TOKENIZER=/path/to/Qwen3-32B
-python -m dream_hcm check
 ```
 
 **Terminal 2 · Qwen3-32B**. Create the service environment once. The installer downloads CUDA 11.8 builds automatically. Keep the service running on four GPUs. See [offline installation](docs/qwen-install.md) if needed.
@@ -57,21 +55,20 @@ export CUDA_VISIBLE_DEVICES=4
 **Train from scratch**. Start with a clean output directory. The full run trains the encoders, runs CRO-Agent, trains the fusion model and runs CER-Agent. Five-fold metrics are saved to `outputs/metrics/`.
 
 ```bash
+export DREAM_DATASET=/path/to/Dream_HCM_dataset
 unset DREAM_BRANCHES
 bash scripts/reproduce.sh all
 ```
 
-**Inference with supplied weights**. Prepare the experience bank once per fold using the original training cases. Keep the patient-derived cache private.
+**Inference with supplied weights**. The [five CER experience banks](experience_bank/) populate missing local cache files automatically. Skip `--prepare`. Single-case inference does not require the original study cohort.
 
 ```bash
-python inference.py --checkpoints checkpoint --fold 0 --prepare
-python inference.py --checkpoints checkpoint --fold 0 --check
 python inference.py --checkpoints checkpoint --fold 0 --case-json /path/to/new_case/new_case.json
 ```
 
 Place `new_case.json`, processed `LGE.nii.gz` and the matching `LGE_gt.nii.gz` mask together outside the study directory. Include a unique ID, clinical variables and the report. Omit `center`, `event` and `followup_days`. For a locally trained model, omit `--checkpoints checkpoint` from the last command.
 
-**Evaluation**. Run `bash scripts/reproduce.sh checkpoints` to evaluate all five supplied models and save metrics to `outputs/checkpoint_metrics/`. Run `python evaluate.py` to recompute metrics from your own saved predictions.
+**Evaluation**. Set `DREAM_DATASET` as shown above. Run `bash scripts/reproduce.sh checkpoints` to evaluate all five supplied models and save metrics to `outputs/checkpoint_metrics/`. Run `python evaluate.py` to recompute metrics from your own saved predictions.
 
 ## 📊 Experimental Results
 
@@ -109,4 +106,4 @@ Provisional citation for the manuscript under review
 
 ## 📄 License
 
-**The current code is provided solely for peer review of the manuscript.** The dataset is not distributed with the code. To request access online, contact the corresponding author using the contact details in the manuscript.
+**The code and experience banks are provided solely for peer review of the manuscript.** The banks include pseudonymous case IDs, centers, outcomes and model-derived features. The original dataset is not included. To request access online, contact the corresponding author using the contact details in the manuscript.

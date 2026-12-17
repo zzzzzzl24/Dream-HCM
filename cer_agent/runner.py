@@ -126,6 +126,8 @@ def main():
             raise RuntimeError('CUDA GPU required')
         for fold in (range(5) if args.phase in ('fit','all') else []):
             print('FROZEN fold' if args.checkpoints else 'TRAIN fold', fold, 'seed', 42 + fold, flush=True)
+            if args.checkpoints:
+                checkpoints.seed_bank(output, fold)
             data.prepare(cfg, fold, ('train','valid','external'), device)
             if not args.checkpoints:
                 training.fit(cfg, output, fold, device)

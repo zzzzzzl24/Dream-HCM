@@ -19,7 +19,7 @@ Dream-HCM 结合结构化临床变量、心脏磁共振延迟强化（LGE-CMR）
 
 ### 数据准备
 
-- **研究数据** · 获取方式见[使用许可](#license)。将 `DREAM_DATASET` 指向包含 `centerA` 至 `centerG` 的目录。
+- **研究数据（训练与评估）** · 获取方式见[使用许可](#license)。将 `DREAM_DATASET` 指向包含 `centerA` 至 `centerG` 的目录。
 - **模型权重** · 如需直接推理，请[申请下载 Dream-HCM 权重](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link)。将[清单](configs/checkpoints.json)中的六个模块目录放入 `checkpoint/`，每个目录包含 `fold_0` 至 `fold_4`。
 - **预训练模型** · 下载 [BiomedBERT、Swin Transformer 和 Qwen3-32B](#models)。BiomedBERT 和 Qwen3-32B 需使用完整模型目录。
 
@@ -30,11 +30,9 @@ Dream-HCM 结合结构化临床变量、心脏磁共振延迟强化（LGE-CMR）
 ```bash
 conda env create -f environment.yml
 conda activate Dream-HCM
-export DREAM_DATASET=/path/to/Dream_HCM_dataset
 export DREAM_BERT=/path/to/biomedbert
 export DREAM_SWIN=/path/to/model_swinvit.pt
 export DREAM_QWEN_TOKENIZER=/path/to/Qwen3-32B
-python -m dream_hcm check
 ```
 
 **终端 2 · Qwen3-32B**。首次运行时创建服务环境，安装程序会自动下载 CUDA 11.8 对应版本。示例使用四张 GPU，请保持服务运行。另见[离线安装说明](docs/qwen-install.md)。
@@ -57,21 +55,20 @@ export CUDA_VISIBLE_DEVICES=4
 **从头训练**。从空输出目录开始，依次训练单模态编码器、运行 CRO-Agent、训练融合模型并运行 CER-Agent。五折评估结果保存在 `outputs/metrics/`。
 
 ```bash
+export DREAM_DATASET=/path/to/Dream_HCM_dataset
 unset DREAM_BRANCHES
 bash scripts/reproduce.sh all
 ```
 
-**使用已有权重推理**。每折首次使用时，需用原始训练病例构建经验库。请勿公开含患者信息的缓存。
+**使用已有权重推理**。仓库提供[五折 CER 经验库](experience_bank/)，首次运行时自动补齐本地缓存，无需执行 `--prepare`。单病例推理无需原始研究数据。
 
 ```bash
-python inference.py --checkpoints checkpoint --fold 0 --prepare
-python inference.py --checkpoints checkpoint --fold 0 --check
 python inference.py --checkpoints checkpoint --fold 0 --case-json /path/to/new_case/new_case.json
 ```
 
 将 `new_case.json`、预处理后的 `LGE.nii.gz` 和对应掩膜 `LGE_gt.nii.gz` 放在研究队列目录外的同一文件夹中。JSON 需包含唯一病例 ID、全部临床变量及报告，省略 `center`、`event` 和 `followup_days`。使用自行训练的模型时，去掉最后一条命令中的 `--checkpoints checkpoint`。
 
-**实验评估**。运行 `bash scripts/reproduce.sh checkpoints` 评估提供的五折权重，结果保存在 `outputs/checkpoint_metrics/`。运行 `python evaluate.py` 可根据自行训练后保存的预测重新计算指标。
+**实验评估**。先按上例设置 `DREAM_DATASET`。运行 `bash scripts/reproduce.sh checkpoints` 评估提供的五折权重，结果保存在 `outputs/checkpoint_metrics/`。运行 `python evaluate.py` 可根据自行训练后保存的预测重新计算指标。
 
 ## 📊 实验结果
 
@@ -109,4 +106,4 @@ python inference.py --checkpoints checkpoint --fold 0 --case-json /path/to/new_c
 
 ## 📄 使用许可
 
-**当前代码仅供论文审查使用。** 数据集不随代码分发。如需获取数据集，可通过论文中列出的联系方式在线联系通讯作者申请。
+**当前代码及经验库仅供论文审查使用。** 经验库含去标识化病例编号、中心、结局和模型衍生特征。原始数据集不随代码分发。如需获取数据集，可通过论文中列出的联系方式在线联系通讯作者申请。

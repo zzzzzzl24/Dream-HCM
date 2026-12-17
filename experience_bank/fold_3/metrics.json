@@ -1,0 +1,31 @@
+{
+  "identity": {
+    "fold": 3,
+    "source": "4fd49f791e2def09bc7f8ad944717b8c924d5ffc11dc7206450dac06124e3611",
+    "features": "041c8256b8f8018aab32035655b71eb1160ba8073bc8154aef70c2882ba9af21",
+    "enhancement": "609d6959ca82a6518732c575dfe7386cf2438059076ebe295d62cdeacb02eea8",
+    "policy": "310d9df3f3409c701fc57a053ff2527da3fe470071630257181cbd1ba740dd65"
+  },
+  "bank_sha256": "50682119a504efe8cf6a5525be962a9688960ecbed6fdcf262ac469ae81767b7",
+  "trials_sha256": "9efbdf5661e3e7d630b55853fcaf574a9e44a277feeb8ebae82876e45d668800",
+  "calibration": {
+    "table": {
+      "threshold": 0.798005994425161,
+      "quantile": 0.1,
+      "n": 1240,
+      "top_k": 10
+    },
+    "text": {
+      "threshold": 0.9989235467316183,
+      "quantile": 0.1,
+      "n": 1240,
+      "top_k": 10
+    },
+    "image": {
+      "threshold": 0.9999930291791143,
+      "quantile": 0.1,
+      "n": 1240,
+      "top_k": 10
+    }
+  }
+}

@@ -38,3 +38,11 @@ case*/case*.json
 # Never publish private links between pseudonyms
 Dream_HCM_private/
 case_id_mapping*
+
+# Only the five reviewed training banks belong in this directory.
+/experience_bank/**
+!/experience_bank/fold_[0-4]/
+!/experience_bank/fold_[0-4]/train.npz
+!/experience_bank/fold_[0-4]/bank.npz
+!/experience_bank/fold_[0-4]/trials.json
+!/experience_bank/fold_[0-4]/metrics.json

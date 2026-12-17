@@ -39,6 +39,8 @@ def main():
         checkpoints.configure(cfg, args.checkpoints)
         _, spec = checkpoints.specification(cfg, fold)
         threshold = spec['threshold']
+        if not args.prepare:
+            checkpoints.seed_bank(output, fold)
         if args.prepare:
             data.prepare(cfg, fold, ('train',), torch.device(cfg['train']['device']))
         if not data.cache_path(cfg, fold, 'train').is_file():
@@ -54,8 +56,14 @@ def main():
         if lock['study'] != digest(study) or any(sha(p) != h for p,h in lock['artifacts'].items()):
             raise ValueError('Locked model or validation evidence changed')
         threshold = read(directory/'thresholds.json')['threshold']
-    splits, paths, states, saved, source = data.sources(cfg,fold)
-    train = data.read_cache(cfg,fold,'train',source)
+    if args.checkpoints and not args.prepare:
+        paths, states, saved = checkpoints.load_weights(cfg, fold)
+        train, source = checkpoints.inference_features(cfg, fold)
+        known_ids = set(train['case_id'])
+    else:
+        _, paths, states, saved, source = data.sources(cfg, fold)
+        train = data.read_cache(cfg, fold, 'train', source)
+        known_ids = set().union(*source['ids'].values())
     model,_ = training.restored(cfg,output,fold,train,saved,source)
     bank, marker, raw = runner.memory(cfg,policy,output,fold,train,model,source)
     np.testing.assert_array_equal(bank['case_id'], train['case_id'])
@@ -67,7 +75,7 @@ def main():
         print(f'Fold {fold} weights, tokenizer files, threshold and TRAIN bank verified offline.')
         return
     row = read_case(args.case_json, query=True)
-    if any(row['case_id'] in ids for ids in source['ids'].values()):
+    if row['case_id'] in known_ids:
         raise ValueError('Use a new pseudonym')
     device = torch.device(cfg['train']['device'])
     native, processor = build_fusion(cfg,paths,states,fold,device)
