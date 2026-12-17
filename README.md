@@ -2,21 +2,30 @@
 
 <p align="center"><strong>English</strong> | <a href="./README_zh-CN.md">简体中文</a></p>
 
-Dream-HCM estimates sudden cardiac death risk in hypertrophic cardiomyopathy using clinical variables, LGE-CMR images and imaging reports. CRO-Agent selects and constructs clinical features. CER-Agent uses similar cases to adjust how the model combines the three modalities.
+## 📰 News
 
-## 📊 Main Results
+**2026-12-17** · The peer-review version includes code for five-fold training, external evaluation and single-case inference.
 
-Dream-HCM achieved the highest mean AUROC among the seven methods in both cross-center validation (0.808 ± 0.058) and independent external testing (0.736 ± 0.046).
+## 📑 Overview
 
-![Five-fold comparison of Dream-HCM and six baselines on the validation and external cohorts](./docs/test_result.png)
+Dream-HCM estimates the risk of sudden cardiac death (SCD) in patients with hypertrophic cardiomyopathy (HCM). It combines structured clinical variables, late gadolinium enhancement cardiac MRI (LGE-CMR) images and MRI reports.
 
-## Quick start
+- **CRO-Agent** selects clinical variables and constructs nonlinear features using statistical evidence and validation feedback.
+- **CER-Agent** retrieves similar training cases, refines clinical and report features, and adjusts the weight of each modality for the individual patient.
 
-### Data and environment
+[![Dream-HCM architecture, clinical feature selection and case-guided fusion](docs/Figure2.png)](docs/Figure2.pdf)
 
-[Request the dataset](https://drive.google.com/drive/folders/1bfNfOT-UXgjpfco6OWB6sbkL68D4g4Ob?usp=drive_link) (1,884 patients across seven centers). Center A is used for training only, B–F serve as validation folds 0–4 respectively, and G is reserved for external testing.
+## ⚙️ Quick Start
 
-Point `DREAM_DATASET` to the directory containing `centerA` through `centerG`. Run from the repository root on Linux x86-64. Set the paths to your local files. Pretrained models are linked below.
+### Data Preparation
+
+- **Study data** · See [License](#license) for access. Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
+- **Model weights** · For inference without retraining, [request the Dream-HCM checkpoints](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link). Place the six [module directories](configs/checkpoints.json) under `checkpoint/`, each with `fold_0` through `fold_4`.
+- **Pretrained models** · Download [BiomedBERT, Swin Transformer and Qwen3-32B](#models). Use full snapshots for BiomedBERT and Qwen3-32B.
+
+### Environment Setup
+
+**Terminal 1 · Dream-HCM**. Run from the repository root on Linux x86-64 and replace the example paths.
 
 ```bash
 conda env create -f environment.yml
@@ -28,24 +37,31 @@ export DREAM_QWEN_TOKENIZER=/path/to/Qwen3-32B
 python -m dream_hcm check
 ```
 
-### Local Qwen service
-
-Both agents use Qwen3-32B. In a separate terminal, set the same model path and start the service on four GPUs. Use a trusted host because the local endpoint has no authentication.
+**Terminal 2 · Qwen3-32B**. Create the service environment once. The installer downloads CUDA 11.8 builds automatically. Keep the service running on four GPUs. See [offline installation](docs/qwen-install.md) if needed.
 
 ```bash
+conda env create -f environment-qwen.yml
 export DREAM_QWEN_TOKENIZER=/path/to/Qwen3-32B
+bash scripts/serve_qwen.sh --check
 bash scripts/serve_qwen.sh 0,1,2,3
 ```
 
-For an existing vLLM environment, set `DREAM_QWEN_ENV` to its directory. To create one, set `DREAM_QWEN_WHEELS` to the absolute directory containing the wheels listed in [environment-qwen.yml](environment-qwen.yml) and run `conda env create -f environment-qwen.yml`.
+### Model Training & Inference
 
-Keep the service running. In the original terminal, select a separate GPU with `export CUDA_VISIBLE_DEVICES=4` and choose one workflow below.
+In **Terminal 1**, select a separate GPU. The examples use GPU 4.
 
-### Use released weights
+```bash
+export CUDA_VISIBLE_DEVICES=4
+```
 
-[Request the weights](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link). Place `table`, `CRO-agent`, `image`, `report`, `fusion` and `CER-agent` under `checkpoint/`, each with `fold_0` through `fold_4`. See the [manifest](configs/checkpoints.json).
+**Train from scratch**. Start with a clean output directory. The full run trains the encoders, runs CRO-Agent, trains the fusion model and runs CER-Agent. Five-fold metrics are saved to `outputs/metrics/`.
 
-Prepare the experience bank once per fold on CUDA using the original cohort and full BiomedBERT snapshot. Keep the patient-derived cache in `~/.local/share/Dream-HCM/frozen/` private.
+```bash
+unset DREAM_BRANCHES
+bash scripts/reproduce.sh all
+```
+
+**Inference with supplied weights**. Prepare the experience bank once per fold using the original training cases. Keep the patient-derived cache private.
 
 ```bash
 python inference.py --checkpoints checkpoint --fold 0 --prepare
@@ -53,32 +69,21 @@ python inference.py --checkpoints checkpoint --fold 0 --check
 python inference.py --checkpoints checkpoint --fold 0 --case-json /path/to/new_case/new_case.json
 ```
 
-To evaluate all five folds, run `bash scripts/reproduce.sh checkpoints`. Results go to `outputs/checkpoint_metrics/`.
+Place `new_case.json`, processed `LGE.nii.gz` and the matching `LGE_gt.nii.gz` mask together outside the study directory. Include a unique ID, clinical variables and the report. Omit `center`, `event` and `followup_days`. For a locally trained model, omit `--checkpoints checkpoint` from the last command.
 
-### Train from scratch
+**Evaluation**. Run `bash scripts/reproduce.sh checkpoints` to evaluate all five supplied models and save metrics to `outputs/checkpoint_metrics/`. Run `python evaluate.py` to recompute metrics from your own saved predictions.
 
-Start with a clean output directory. The full run trains the encoders, runs CRO-Agent, trains the fusion model and runs CER-Agent with evaluation.
+## 📊 Experimental Results
 
-```bash
-unset DREAM_BRANCHES
-bash scripts/reproduce.sh all
-```
+The study included 1,884 patients from seven centers. Center A contributed only to training. Centers B–F each served once as the validation center. All five models were tested on the same independent cohort from center G.
 
-To run individual stages, replace `all` with `branches`, `cro`, `fusion` or `cer` in order. Use `python evaluate.py` to recompute metrics from saved predictions and write them to `outputs/metrics/`.
+Dream-HCM had the highest mean AUROC among seven methods in both **cross-center validation** (791 cases, **0.808 ± 0.058**) and **external testing** (160 cases, **0.736 ± 0.046**). Values are means ± standard deviations across five folds.
 
-For inference after training, omit `--checkpoints checkpoint`.
+![Five-fold comparison of Dream-HCM and six baselines on the validation and external cohorts](./docs/test_result.png)
 
-```bash
-python inference.py --fold 0 --case-json /path/to/new_case/new_case.json
-```
+## 📚 Resources and References
 
-### New case format
-
-Place `new_case.json`, processed `LGE.nii.gz` and the matching `LGE_gt.nii.gz` mask together outside the study directory. Include a unique ID, all clinical variables and the report. Omit `center`, `event` and `followup_days`.
-
-The JSON output includes risk probability, validation threshold, binary prediction and routing weights (clinical, report, image). For research use only.
-
-## Resources and references
+<a id="models"></a>
 
 ### Pretrained Models
 
@@ -88,4 +93,20 @@ The JSON output includes risk probability, validation threshold, binary predicti
 | LGE image encoder | [Swin Transformer backbone](https://github.com/Project-MONAI/MONAI-extra-test-data/releases/download/0.8.1/model_swinvit.pt) · [License](licenses/Swin-UNETR-LICENSE) | Tang et al. [Self-Supervised Pre-Training of Swin Transformers for 3D Medical Image Analysis](https://openaccess.thecvf.com/content/CVPR2022/papers/Tang_Self-Supervised_Pre-Training_of_Swin_Transformers_for_3D_Medical_Image_Analysis_CVPR_2022_paper.pdf). CVPR, 2022. |
 | CRO-Agent and CER-Agent | [Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B/tree/9216db5781bf21249d130ec9da846c4624c16137) | Yang et al. [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388). 2025. |
 
-Baseline references include [HCM Risk-SCD](https://doi.org/10.1093/eurheartj/eht439), [ESC](https://doi.org/10.1093/eurheartj/ehac262), [AHA/ACC](https://doi.org/10.1161/CIR.0000000000001250), [MAARS](https://doi.org/10.1038/s44161-025-00679-1). ESC and AHA/ACC denote logistic regression models fitted to guideline variables.
+### Baseline Methods
+
+- [HCM Risk-SCD](https://doi.org/10.1093/eurheartj/eht439) estimates five-year SCD risk.
+- The ESC and AHA/ACC baselines use logistic regression fitted to variables from the [2022 ESC](https://doi.org/10.1093/eurheartj/ehac262) and [2024 AHA/ACC](https://doi.org/10.1161/CIR.0000000000001250) guidelines.
+- [MAARS](https://doi.org/10.1038/s44161-025-00679-1) is a published multimodal model. Fusion MLP and Fusion MoE are study-specific fusion baselines.
+
+## 📝 Citation
+
+Provisional citation for the manuscript under review
+
+> *Dream-HCM: Agent-driven Multimodal SCD Risk Prediction*. Manuscript under review.
+
+<a id="license"></a>
+
+## 📄 License
+
+**The current code is provided solely for peer review of the manuscript.** The dataset is not distributed with the code. To request access online, contact the corresponding author using the contact details in the manuscript.
