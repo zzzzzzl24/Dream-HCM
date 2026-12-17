@@ -1,0 +1,26 @@
+# Fresh five-fold B search. No prior B plans or checkpoints are reused.
+analysis_version: v3
+search_split: outer_fold
+base_config: configs/config.yaml
+baseline_dir: outputs/encoders
+output_dir: outputs/cro/selection
+search_epoch_selection: outer_valid
+qwen:
+  base_url: http://127.0.0.1:8000/v1
+  model: Qwen/Qwen3-32B
+  revision: 9216db5781bf21249d130ec9da846c4624c16137
+  timeout: 300
+worker_devices: [cuda:0]
+search_only: true
+b_rounds: 30
+minimum_raw: 30
+max_phenotype_missing: 0.2
+confirmation_seeds: []
+model: {hidden_dim: 64, hidden_layers: 1, dropout: 0.1}
+training:
+  epochs: 120
+  patience: 30
+  batch_size: 8
+  lr: 0.0001
+  weight_decay: 0.0001
+  amp: true

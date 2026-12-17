@@ -1,0 +1,28 @@
+# Linux x86_64. Set DREAM_QWEN_WHEELS to an absolute wheel directory before creation.
+name: Dream-HCM-Qwen
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - file://${DREAM_QWEN_WHEELS}/torch-2.6.0+cu118-cp311-cp311-linux_x86_64.whl#sha256=3e73419aab6dbcd888a3cc6a00d1f52f5950d918d7289ea6aeae751346613edc
+      - file://${DREAM_QWEN_WHEELS}/torchvision-0.21.0+cu118-cp311-cp311-linux_x86_64.whl#sha256=5ebe0267c872ac55b387008f772052bbf1f2fdfdd8afb011d4751e124759295e
+      - file://${DREAM_QWEN_WHEELS}/torchaudio-2.6.0+cu118-cp311-cp311-linux_x86_64.whl#sha256=089b54fb6d4f8348a07d4c460cf2da4da2de57f068154c1401b385626917d434
+      - file://${DREAM_QWEN_WHEELS}/xformers-0.0.29.post2-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=7dc889e4da50e9ff5841cc6caff0116468fdd60b76d1acd0737e5eb205cc9281
+      - file://${DREAM_QWEN_WHEELS}/vllm-0.8.5+cu118-cp38-abi3-manylinux1_x86_64.whl#sha256=54230c11150a8d6314fb9d4856b045b3d5bf80092fa1901f3e1ef3b9afcd6e3f
+      - numpy==1.26.4
+      - transformers==4.51.3
+      - tokenizers==0.21.4
+      - huggingface-hub==0.30.2
+      - triton==3.2.0
+      - xgrammar==0.1.18
+      - outlines==0.1.11
+      - outlines-core==0.1.26
+      - ray==2.43.0
+      - pydantic==2.11.4
+      - safetensors==0.8.0
+      - pyyaml==6.0.3
+      - openai==1.78.1
+      - fastapi==0.115.12
+      - lm-format-enforcer==0.10.12

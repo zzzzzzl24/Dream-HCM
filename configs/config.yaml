@@ -1,0 +1,51 @@
+seed: 42
+output_dir: outputs/encoders
+
+branches: outputs/encoders
+cohort_checks:
+  external: 160
+  events: 8
+  dataset_sha256: e7e3f26d3584059cb8f8efd0906725f22ac964002d9692354864fdb9a586b620
+data:
+  root: /data/fangdg/Dream_HCM_dataset
+  internal_centers: [centerA, centerB, centerC, centerD, centerE, centerF]
+  validation_centers: [centerB, centerC, centerD, centerE, centerF]
+  external_center: centerG
+
+preprocess:
+  image_size: [20, 128, 128]  # D, H, W
+  intensity_clip: [-5.0, 5.0]
+  augmentation: true
+  augmentation_probability: 0.5
+
+model:
+  table:
+    hidden_dim: 64
+    hidden_layers: 1
+    dropout: 0.1
+  text:
+    pretrained: pretrained/biomedbert
+    max_length: 512
+    max_chunks: 2
+    dropout: 0.1
+  image:
+    feature_size: 48
+    dropout: 0.1
+    drop_path: 0.1
+    gradient_checkpointing: true
+    pretrained: pretrained/model_swinvit.pt
+    pretrained_sha256: 1cf19eca3ed0472daf33dedd2f095b118db16edac0fc53d9e878f328ca68c988
+  fusion:
+    hidden_dim: 128
+    temperature: 1.0
+
+train:
+  device: cuda:0
+  workers: 4
+  amp: true
+  weight_decay: 0.0001
+  stages:
+    table: {epochs: 120, batch_size: 8, lr: 0.0001, patience: 30, accumulation_steps: 1}
+    text: {epochs: 120, batch_size: 4, lr: 0.00002, patience: 30, accumulation_steps: 1}
+    image: {epochs: 120, batch_size: 8, lr: 0.0001, patience: 30, accumulation_steps: 1}
+    fusion: {epochs: 120, batch_size: 8, lr: 0.0001, patience: 30, accumulation_steps: 1}

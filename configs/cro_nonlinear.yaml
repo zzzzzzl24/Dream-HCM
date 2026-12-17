@@ -1,0 +1,11 @@
+# C starts from each fold's locked B fields and validated B checkpoint.
+b_config: configs/cro_selection.yaml
+b_checkpoint_dir: outputs/cro/encoders/table_B
+output_dir: outputs/cro/nonlinear
+c_rounds: 30
+min_valid_auroc_gain: 0.0  # Strictly positive validation AUROC improvement.
+worker_device: cuda:0
+qwen:
+  base_url: http://127.0.0.1:8000/v1
+  model: Qwen/Qwen3-32B
+  timeout: 300

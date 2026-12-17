@@ -1,0 +1,40 @@
+qwen_cache_dir: outputs/qwen_cache
+qwen:
+  base_url: http://127.0.0.1:8000/v1
+  model: Qwen/Qwen3-32B
+  temperature: 0.0
+  seed: 42
+  timeout: 300
+  retries: 3
+  max_tokens: 512
+  context_length: 8192
+  max_input_tokens: 6000
+  tokenizer_path: pretrained/Qwen3-32B
+experiment:
+  feature_k: 3
+  similarity_quantile: 0.1
+  steps:
+  - 0.1
+  - 0.25
+  - 0.5
+  - 1.0
+  enhancement:
+    heads: 4
+    gate_cap: 0.25
+    gate_bias: -2.0
+    epochs: 120
+    patience: 30
+    batch_size: 64
+    lr: 0.0001
+    weight_decay: 0.0001
+    residual_penalty: 0.0
+policy:
+  action_k: 10
+  minimum_support: 2
+  smooth_temperature: 0.1
+  gain_epsilon: 1.0e-12
+  probability_clip: 1.0e-07
+  response_bandwidth: 1.0
+  response_scale_floor: 0.001
+  minimum_query_response: 1.0e-06
+  minimum_response_weight: 0.1

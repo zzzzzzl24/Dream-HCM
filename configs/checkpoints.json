@@ -1,0 +1,65 @@
+{
+  "dataset": "e7e3f26d3584059cb8f8efd0906725f22ac964002d9692354864fdb9a586b620",
+  "folds": {
+    "fold_0": {
+      "sha256": {
+        "CER-agent/fold_0/best.pt": "ea17e38d44dd523d08bd117308a043a623d05743d260dd7a0a75726b8eb5d028",
+        "CRO-agent/fold_0/table_best.pt": "685b5f8afc66d71dfbf3caeb4016123db7617a93e006d05d45e94c19ac657ffa",
+        "fusion/fold_0/fusion_best.pt": "34d5887f7ed768535c1f12286810e570aadb490976196d39904e64eda2f8bf31",
+        "image/fold_0/image_best.pt": "44fe179b9d7e86922a70092782ac10aa861a1c317cf1dd149e60dc3b93e0ebb0",
+        "report/fold_0/text_best.pt": "df6fd4baf5e206f3a5a72aee16cffb707980620b6043f66982b3ccc10055d260",
+        "table/fold_0/table_best.pt": "8724b0716560dc9cb7aefd33c99edfc0ebdab0bd1adc8bddd6c9ad06cf50de69"
+      },
+      "threshold": 0.009879976511001587
+    },
+    "fold_1": {
+      "sha256": {
+        "CER-agent/fold_1/best.pt": "744d72c1875aef46b7440aa234cf6a9d7007b0d5c0bc2acea1b14ae14dc728e1",
+        "CRO-agent/fold_1/table_best.pt": "cf70a6d8ee563eb9eb47ce7be707361bd997f3144a71dcd2bdf3203d17b12ca5",
+        "fusion/fold_1/fusion_best.pt": "2e8343cd974206cfe6cce0c51ac8246bb9e3e60bf5d78511085e93274e5f4fd6",
+        "image/fold_1/image_best.pt": "11a6e5f5f54073cbf9dc7294c694ccb8269335285e69b236ea39c63dc6ab26d4",
+        "report/fold_1/text_best.pt": "65226a3aca211794708e5659db9e1dff8feb2e0ec088b717059d42116b314ab8",
+        "table/fold_1/table_best.pt": "7bcb0ae962a79c397c0ddea426f62155e1fab5e1d93600bb43c211a1a57286f5"
+      },
+      "threshold": 0.3323420286178589
+    },
+    "fold_2": {
+      "sha256": {
+        "CER-agent/fold_2/best.pt": "2705ee348ca03b9aa7c45e37e3c05ae295f2b68e2b241ea592dded9387c82932",
+        "CRO-agent/fold_2/table_best.pt": "d68140bb4fd96f7c6877c6c0781e6020a5badbcbb1f4210b3f5cb7481a137964",
+        "fusion/fold_2/fusion_best.pt": "11e3e19bf175efd75919c14eb9bc451ccc75d970c6ff47c41b4e720140965b47",
+        "image/fold_2/image_best.pt": "dfaff3ec52dab81fdec3f2668efb4c533e5b98c02c6fdb2c53be3078b9d92ef3",
+        "report/fold_2/text_best.pt": "7792f8c9186719cea456abde12b8032038274f103e124c1597aa523997a1960c",
+        "table/fold_2/table_best.pt": "f5785e3b0bd9a4a27d45eb09bab572bb1d61674c39770aefbea6d400bf3a8e3b"
+      },
+      "threshold": 0.027109574526548386
+    },
+    "fold_3": {
+      "sha256": {
+        "CER-agent/fold_3/best.pt": "609d6959ca82a6518732c575dfe7386cf2438059076ebe295d62cdeacb02eea8",
+        "CRO-agent/fold_3/table_best.pt": "a97bd228881fc21555252abf5b684a60494dc15f43611f95e93d997f23bb633a",
+        "fusion/fold_3/fusion_best.pt": "b5adb41b6c92b50e3dbef4902bff56f10d8e6d59c778c3d71ec5a10ee93c86ce",
+        "image/fold_3/image_best.pt": "a12b6c411ebc21a63301c16795d1b1f6dfe8a0f5567c317753f219c6e0060b41",
+        "report/fold_3/text_best.pt": "f166d3ab4934ac3fb96f0cf26715e75d653aa723bec5d4fc3ad8bcbd0e878ab6",
+        "table/fold_3/table_best.pt": "66fe5d4a974b034a169ce603d99acfabe27870f45f955a9f39d9728b2c7a4473"
+      },
+      "threshold": 0.06948476284742355
+    },
+    "fold_4": {
+      "sha256": {
+        "CER-agent/fold_4/best.pt": "0da356ce02ce15ebb74efca5a0c6df1e652211406d9c6096d281cb0ea93785bd",
+        "CRO-agent/fold_4/table_best.pt": "9e1a9074b29921240f8e8ef54bf78481890876a627edf5c56d910bc8333b2f94",
+        "fusion/fold_4/fusion_best.pt": "f4a3f4e22c31b464b26f7a4c5b645740fcd7f57b54319f2e416b8c4e30c5b0e6",
+        "image/fold_4/image_best.pt": "1f168f952276ea204a7fd62e7824180be8697989a53371110b58989f207c967a",
+        "report/fold_4/text_best.pt": "f3675743bdecf08a63953350890209b5bd88f5de393c708c26a2e45536fdeb06",
+        "table/fold_4/table_best.pt": "c336c60bcfbd0c8747c1409517ad364ff9383fda9dca2c17ae7a4d8e2fc831a4"
+      },
+      "threshold": 0.06605949997901917
+    }
+  },
+  "bert": {
+    "config.json": "56bab767c02bc792897638feb8addc06d483d9c73769a5f554bbabea1f5507a1",
+    "vocab.txt": "7b36651908a88bc38bda41b728b2a598191e0d3b553cbacf7b1e5f026d5b5b9f",
+    "tokenizer_config.json": "53b6f42b8b8daddbdc6d3532c324187a92b46c1602bd6e8d4ad5a413b4fc90e1"
+  }
+}
