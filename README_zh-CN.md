@@ -38,8 +38,8 @@ Dream-HCM/
 
 ### 数据准备
 
-- **研究数据（训练与评估）** · 获取方式见[使用许可](#license)。将 `DREAM_DATASET` 指向包含 `centerA` 至 `centerG` 的目录。
-- **模型权重** · 如需直接推理，请[申请下载 Dream-HCM 权重](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link)。将[清单](configs/checkpoints.json)中的六个模块目录放入 `checkpoint/`，每个目录包含 `fold_0` 至 `fold_4`。
+- **研究数据（训练与评估）** · [申请下载 Dream-HCM 数据集](https://drive.google.com/file/d/19e0b27P-3p0Tz7AzAGkKzIQlRmXCcdeQ/view?usp=drive_link)。将 `DREAM_DATASET` 指向包含 `centerA` 至 `centerG` 的目录。
+- **模型权重** · 如需直接推理，请[申请下载 Dream-HCM 权重](https://drive.google.com/drive/folders/1FkhWosexa8lg5JGOxAoWARejxrhQwud9?usp=drive_link)。将[清单](configs/checkpoints.json)中的六个模块目录放入 `checkpoint/`，每个目录包含 `fold_0` 至 `fold_4`。
 - **预训练模型** · 下载 [BiomedBERT、Swin Transformer 和 Qwen3-32B](#models)。BiomedBERT 和 Qwen3-32B 需使用完整模型目录。
 
 #### 数据结构

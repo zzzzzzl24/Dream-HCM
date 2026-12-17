@@ -38,8 +38,8 @@ Each fold in `experience_bank/` contains `train.npz` (features), `bank.npz` (rou
 
 ### Data Preparation
 
-- **Study data (training and evaluation)** · See [License](#license) for access. Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
-- **Model weights** · For inference without retraining, [request the Dream-HCM checkpoints](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link). Place the six [module directories](configs/checkpoints.json) under `checkpoint/`, each with `fold_0` through `fold_4`.
+- **Study data (training and evaluation)** · [Request the Dream-HCM dataset](https://drive.google.com/file/d/19e0b27P-3p0Tz7AzAGkKzIQlRmXCcdeQ/view?usp=drive_link). Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
+- **Model weights** · For inference without retraining, [request the Dream-HCM checkpoints](https://drive.google.com/drive/folders/1FkhWosexa8lg5JGOxAoWARejxrhQwud9?usp=drive_link). Place the six [module directories](configs/checkpoints.json) under `checkpoint/`, each with `fold_0` through `fold_4`.
 - **Pretrained models** · Download [BiomedBERT, Swin Transformer and Qwen3-32B](#models). Use full snapshots for BiomedBERT and Qwen3-32B.
 
 #### Dataset Structure
