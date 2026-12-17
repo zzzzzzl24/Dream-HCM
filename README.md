@@ -15,6 +15,25 @@ Dream-HCM estimates the risk of sudden cardiac death (SCD) in patients with hype
 
 [![Dream-HCM architecture, clinical feature selection and case-guided fusion](docs/Figure2.png)](docs/Figure2.pdf)
 
+### Repository Structure
+
+```text
+Dream-HCM/
+├── dream_hcm/          # Data loading, modality encoders and fusion
+├── cro_agent/          # Clinical variable selection and feature construction
+├── cer_agent/          # Similar-case retrieval and routing adjustments
+├── experience_bank/    # Training features and routing trials for fold_0 to fold_4
+├── configs/            # Experiment settings, clinical schema and checkpoint manifest
+├── scripts/            # Qwen service and experiment scripts
+├── docs/               # Figures and offline installation guide
+├── environment.yml     # Training and inference environment
+├── environment-qwen.yml  # Qwen service environment
+├── inference.py        # Single-case prediction
+└── evaluate.py         # Metrics from saved predictions
+```
+
+Each fold in `experience_bank/` contains `train.npz` (features), `bank.npz` (routing gains), `trials.json` (trial details) and `metrics.json` (calibration). Downloaded weights go in `checkpoint/`. Runs write results to `outputs/`.
+
 ## ⚙️ Quick Start
 
 ### Data Preparation
@@ -22,6 +41,34 @@ Dream-HCM estimates the risk of sudden cardiac death (SCD) in patients with hype
 - **Study data (training and evaluation)** · See [License](#license) for access. Set `DREAM_DATASET` to the directory containing `centerA` through `centerG`.
 - **Model weights** · For inference without retraining, [request the Dream-HCM checkpoints](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link). Place the six [module directories](configs/checkpoints.json) under `checkpoint/`, each with `fold_0` through `fold_4`.
 - **Pretrained models** · Download [BiomedBERT, Swin Transformer and Qwen3-32B](#models). Use full snapshots for BiomedBERT and Qwen3-32B.
+
+#### Dataset Structure
+
+The study cohort is organized by center and case ID. This example uses a de-identified case with all three modalities. The folder name, JSON filename stem and `case_id` must match.
+
+```text
+Dream_HCM_dataset/          # DREAM_DATASET
+├── centerA/
+│   ├── case0315/
+│   │   ├── case0315.json   # Clinical data, report, file references and outcome
+│   │   ├── LGE_raw.nii.gz  # Original scan for reference
+│   │   ├── LGE.nii.gz      # Processed image used by the model
+│   │   └── LGE_gt.nii.gz   # Segmentation mask aligned with LGE.nii.gz
+│   └── …
+├── centerB/
+├── …
+└── centerG/
+```
+
+| Fields in `case0315.json` | Format |
+|---|---|
+| `case_id`, `center` | `case0315`, `centerA` |
+| `clinical` | Object containing all [61 clinical fields](configs/table_template.json). Use numbers or `null` for missing values. |
+| `report` | MRI report text, or `null` if unavailable in the study cohort. |
+| `raw_image_path`, `image_path`, `mask_path` | Local filenames shown above, in that order. Set all three to `null` for study cases without imaging. |
+| `event`, `followup_days` | Event indicator (0 or 1) and follow-up duration in days. |
+
+New-case inference requires all three modalities. Omit `center`, `event` and `followup_days`. The original scan and `raw_image_path` are optional.
 
 ### Environment Setup
 
@@ -100,7 +147,7 @@ Dream-HCM had the highest mean AUROC among seven methods in both **cross-center 
 
 Provisional citation for the manuscript under review
 
-> *Dream-HCM: Agent-driven Multimodal SCD Risk Prediction*. Manuscript under review.
+> *Agent-driven multimodal prediction of sudden cardiac death risk in hypertrophic cardiomyopathy: a multicentre study*. Manuscript under review.
 
 <a id="license"></a>
 

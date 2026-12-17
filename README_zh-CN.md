@@ -15,6 +15,25 @@ Dream-HCM 结合结构化临床变量、心脏磁共振延迟强化（LGE-CMR）
 
 [![Dream-HCM 总体框架、临床特征筛选与病例经验引导的多模态融合](docs/Figure2.png)](docs/Figure2.pdf)
 
+### 仓库结构
+
+```text
+Dream-HCM/
+├── dream_hcm/          # 数据读取、单模态编码器与多模态融合
+├── cro_agent/          # 临床变量筛选与特征构建
+├── cer_agent/          # 相似病例检索与路由权重调整
+├── experience_bank/    # fold_0 至 fold_4 的训练特征和路由调整经验
+├── configs/            # 实验配置、临床字段模板与权重清单
+├── scripts/            # Qwen 服务启动与实验复现脚本
+├── docs/               # 论文插图与离线安装说明
+├── environment.yml     # 训练与推理环境
+├── environment-qwen.yml  # Qwen 服务环境
+├── inference.py        # 单病例预测
+└── evaluate.py         # 根据已有预测计算指标
+```
+
+`experience_bank/` 每折包含 `train.npz`（训练特征）、`bank.npz`（路由调整收益）、`trials.json`（试验明细）和 `metrics.json`（校准参数）。下载的权重放在 `checkpoint/`，实验结果写入 `outputs/`。
+
 ## ⚙️ 快速开始
 
 ### 数据准备
@@ -22,6 +41,34 @@ Dream-HCM 结合结构化临床变量、心脏磁共振延迟强化（LGE-CMR）
 - **研究数据（训练与评估）** · 获取方式见[使用许可](#license)。将 `DREAM_DATASET` 指向包含 `centerA` 至 `centerG` 的目录。
 - **模型权重** · 如需直接推理，请[申请下载 Dream-HCM 权重](https://drive.google.com/drive/folders/1bfzNvx3rl0gohOvbH5B9eQNAclU2LoPC?usp=drive_link)。将[清单](configs/checkpoints.json)中的六个模块目录放入 `checkpoint/`，每个目录包含 `fold_0` 至 `fold_4`。
 - **预训练模型** · 下载 [BiomedBERT、Swin Transformer 和 Qwen3-32B](#models)。BiomedBERT 和 Qwen3-32B 需使用完整模型目录。
+
+#### 数据结构
+
+研究队列按中心和病例编号分层存放。以下以三种模态齐全的真实去标识化病例 `case0315` 为例。病例目录名、JSON 文件名（不含扩展名）和 `case_id` 必须一致。
+
+```text
+Dream_HCM_dataset/          # DREAM_DATASET 指向此目录
+├── centerA/
+│   ├── case0315/
+│   │   ├── case0315.json   # 临床变量、报告、影像路径及结局
+│   │   ├── LGE_raw.nii.gz  # 原始影像，供参考
+│   │   ├── LGE.nii.gz      # 模型使用的预处理影像
+│   │   └── LGE_gt.nii.gz   # 与预处理影像对齐的分割掩膜
+│   └── …
+├── centerB/
+├── …
+└── centerG/
+```
+
+| `case0315.json` 字段 | 格式 |
+|---|---|
+| `case_id`、`center` | 分别为 `case0315`、`centerA` |
+| `clinical` | 包含[全部 61 个临床字段](configs/table_template.json)的对象。字段值为数值，缺失时填 `null`。 |
+| `report` | 磁共振报告文本。研究队列中缺少报告时填 `null`。 |
+| `raw_image_path`、`image_path`、`mask_path` | 依次填写上图中的原始影像、预处理影像和掩膜文件名。研究队列中无影像时三项均填 `null`。 |
+| `event`、`followup_days` | 事件标签（0 或 1）和随访天数。 |
+
+新病例推理需提供全部三种模态，省略 `center`、`event` 和 `followup_days`。原始影像及 `raw_image_path` 可省略。
 
 ### 环境配置
 
@@ -100,7 +147,7 @@ python inference.py --checkpoints checkpoint --fold 0 --case-json /path/to/new_c
 
 在审稿件暂用以下引用格式。
 
-> *Dream-HCM: Agent-driven Multimodal SCD Risk Prediction*. Manuscript under review.
+> *Agent-driven multimodal prediction of sudden cardiac death risk in hypertrophic cardiomyopathy: a multicentre study*. Manuscript under review.
 
 <a id="license"></a>
 
